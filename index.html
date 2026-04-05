@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVOLVE | Nexus Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        evolve: {
+                            900: '#0a0a0f', 
+                            800: '#13131a', 
+                            700: '#1c1c26', 
+                            accent: '#6366f1', 
+                            success: '#10b981', 
+                            warning: '#f59e0b', 
+                            danger: '#ef4444',
+                            epic: '#d946ef',
+                            legacy: '#14b8a6',
+                            gold: '#fbbf24'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0a0f;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .glass-panel {
+            background: rgba(19, 19, 26, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .neon-border { position: relative; }
+        .neon-border::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: inherit;
+            padding: 2px;
+            background: linear-gradient(45deg, #6366f1, #a855f7, #ec4899);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+        .neon-border:hover::after { opacity: 1; }
+        
+        .neon-border-epic::after {
+            background: linear-gradient(45deg, #f59e0b, #d946ef, #6366f1);
+            animation: pulse-border 2s infinite;
+        }
+
+        .neon-border-gold::after {
+            background: linear-gradient(45deg, #fbbf24, #f59e0b, #fffbeb);
+            animation: pulse-border 2s infinite;
+        }
+        
+        .neon-border-emerald::after {
+            background: linear-gradient(45deg, #10b981, #3b82f6, #10b981);
+            animation: pulse-border 2s infinite;
+        }
+
+        @keyframes pulse-border {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        .progress-bar-animated {
+            background-size: 200% 100%;
+            animation: gradientMove 2s linear infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: #1c1c26; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+
+        .tab-content { display: none; animation: fadeIn 0.4s ease-out forwards; }
+        .tab-content.active { display: block; }
+        .view-section { display: none; animation: fadeIn 0.3s ease-out forwards; }
+        .view-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .time-slot.selected, .format-option.selected {
+            background-color: #6366f1;
+            color: white;
+            border-color: #6366f1;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+        
+        .format-option.selected .format-xp { color: #fbbf24; }
+
+        .ai-message { animation: slideIn 0.3s ease-out forwards; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.1);
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            border-left-color: #6366f1;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .alert-pulse {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7);
+            animation: pulse-indigo 2s infinite;
+        }
+        @keyframes pulse-indigo {
+            0% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+
+        .audio-wave { display: flex; align-items: center; gap: 3px; height: 20px; }
+        .audio-wave span { display: block; width: 3px; background-color: #10b981; border-radius: 3px; animation: wave 1s ease-in-out infinite; }
+        .audio-wave span:nth-child(2) { animation-delay: 0.1s; }
+        .audio-wave span:nth-child(3) { animation-delay: 0.2s; }
+        .audio-wave span:nth-child(4) { animation-delay: 0.3s; }
+        @keyframes wave { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+        
+        .video-participant { transition: transform 0.2s; }
+        .video-participant:hover { transform: scale(1.02); }
+        
+        .vote-bar { transition: width 0.5s ease-out; }
+    </style>
+</head>
+<body class="flex h-screen antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed top-0 w-full glass-panel z-50 p-4 flex justify-between items-center border-b border-white/5">
+        <h1 class="text-2xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-500">EVOLVE</h1>
+        <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+            <i data-lucide="menu" class="text-white"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="mobile-menu" class="hidden md:flex flex-col w-64 glass-panel h-full fixed md:relative z-40 border-r border-white/5 transition-transform overflow-y-auto custom-scrollbar">
+        <div class="p-8 hidden md:block">
+            <h1 class="text-3xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-500 mb-1">EVOLVE</h1>
+            <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold">Nexus Portal</p>
+        </div>
+
+        <div class="px-6 pb-6">
+            <div class="flex items-center gap-4 bg-evolve-700/50 p-3 rounded-xl border border-white/5">
+                <div class="relative">
+                    <img src="https://randomuser.me/api/portraits/men/54.jpg" alt="Avatar" class="w-12 h-12 rounded-full border-2 border-indigo-500 object-cover">
+                    <div class="absolute -bottom-2 -right-2 bg-indigo-600 text-xs font-bold px-2 py-0.5 rounded-md border border-evolve-900">Lvl 12</div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm">Mohamed_LDN</h3>
+                    <p class="text-xs text-indigo-400 font-mono" id="nav-xp-display">1,450 XP</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 px-4 space-y-2 mt-2 pb-6">
+            <button onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-indigo-400 bg-evolve-700/50 shadow-[inset_2px_0_0_#6366f1]" data-target="dashboard">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+                <span class="ml-auto w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+            </button>
+            <button onclick="switchTab('meeting')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-400 transition-all hover:bg-evolve-700 hover:text-white" data-target="meeting">
+                <i data-lucide="video" class="w-5 h-5"></i> House Meeting
+                <span class="ml-auto bg-red-500 text-white text-[10px] px-2 py-1 rounded-full uppercase tracking-wider font-bold animate-pulse">Live</span>
+            </button>
+            <button onclick="switchTab('services')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-400 transition-all hover:bg-evolve-700 hover:text-white" data-target="services">
+                <i data-lucide="stethoscope" class="w-5 h-5"></i> Services Hub
+            </button>
+            <button onclick="switchTab('quests')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-400 transition-all hover:bg-evolve-700 hover:text-white" data-target="quests">
+                <i data-lucide="target" class="w-5 h-5"></i> Quests & Co-Op
+            </button>
+            <button onclick="switchTab('local')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-400 transition-all hover:bg-evolve-700 hover:text-white" data-target="local">
+                <i data-lucide="handshake" class="w-5 h-5"></i> Local Missions
+            </button>
+            <button onclick="switchTab('legacy')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-400 transition-all hover:bg-evolve-700 hover:text-white" data-target="legacy">
+                <i data-lucide="library" class="w-5 h-5"></i> The Legacy Drop
+            </button>
+            <button onclick="switchTab('rewards')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-400 transition-all hover:bg-evolve-700 hover:text-white" data-target="rewards">
+                <i data-lucide="wallet" class="w-5 h-5"></i> Rewards Vault
+            </button>
+        </div>
+        
+        <div class="p-6 border-t border-white/5">
+            <button class="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:text-red-400 transition-colors">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Disconnect
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto relative pt-20 md:pt-0 h-screen scroll-smooth custom-scrollbar">
+        
+        <!-- Top Ambient Glow -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-indigo-600/20 blur-[100px] pointer-events-none"></div>
+
+        <div class="p-6 md:p-10 max-w-7xl mx-auto space-y-8 pb-20">
+
+            <!-- ==========================================
+                 DASHBOARD TAB
+            =========================================== -->
+            <div id="dashboard" class="tab-content active">
+                <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-4xl font-extrabold tracking-tight mb-2">Welcome back, Mohamed.</h2>
+                        <p class="text-gray-400">You are <span class="text-indigo-400 font-bold">50 XP</span> away from unlocking the <strong>£10 Tesco Voucher</strong>.</p>
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- XP / Level Card -->
+                    <div class="lg:col-span-2 glass-panel p-6 rounded-2xl neon-border relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl group-hover:bg-indigo-500/20 transition-colors"></div>
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-lg font-bold text-gray-300 flex items-center gap-2"><i data-lucide="zap" class="text-indigo-400"></i> Season Progress</h3>
+                                <span class="bg-white/10 px-3 py-1 rounded-full text-xs font-mono font-bold text-white border border-white/10">Rank: Vanguard</span>
+                            </div>
+                            
+                            <div class="flex items-end gap-4 mb-4">
+                                <div class="text-6xl font-black tracking-tighter">Lvl 12</div>
+                                <div class="text-xl text-gray-400 font-mono mb-1"><span id="dash-xp-display">1,450</span> <span class="text-sm">/ 2000 XP</span></div>
+                            </div>
+
+                            <div class="h-3 w-full bg-evolve-900 rounded-full overflow-hidden border border-white/5">
+                                <div class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 w-[72.5%] rounded-full progress-bar-animated shadow-[0_0_10px_rgba(99,102,241,0.5)]"></div>
+                            </div>
+                            <p class="mt-4 text-sm text-gray-400">Next unlock: Level 13 - Gym Pass & Elite Discord Role</p>
+                        </div>
+                    </div>
+
+                    <!-- Important Alerts -->
+                    <div class="lg:col-span-1 space-y-4">
+                        <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                            <i data-lucide="bell" class="w-4 h-4 text-indigo-400"></i> House Alerts
+                        </h3>
+                        
+                        <!-- Live Meeting Alert -->
+                        <div class="bg-indigo-900/40 border border-indigo-500/50 rounded-2xl p-4 alert-pulse cursor-pointer hover:bg-indigo-900/60 transition-colors" onclick="switchTab('meeting')">
+                            <div class="flex items-start gap-3">
+                                <div class="bg-indigo-500/20 p-2 rounded-lg text-indigo-400 mt-1"><i data-lucide="video" class="w-5 h-5"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-indigo-100 flex items-center gap-2">Weekly Sync <span class="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded uppercase font-black">Live Now</span></h4>
+                                    <p class="text-xs text-indigo-200 mt-1 mb-3">Oyama is hosting the Sunday catch-up. Jump in to get +200 XP and unlock digital room checks.</p>
+                                    <button class="bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold py-1.5 px-3 rounded transition-colors w-full">
+                                        Join Meeting
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- General Alert -->
+                        <div class="glass-panel border border-white/10 rounded-2xl p-4 flex items-start gap-3">
+                            <i data-lucide="flame" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-sm text-gray-200">Fire Alarm Testing</h4>
+                                <p class="text-xs text-gray-400 mt-1">Maintenance will be testing alarms tomorrow at 14:00. No action required.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Upcoming Events Calendar -->
+                    <div class="lg:col-span-2 glass-panel p-6 rounded-2xl border border-white/5">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-bold text-gray-300 flex items-center gap-2">
+                                <i data-lucide="calendar-days" class="text-indigo-400"></i> Events & Workshops
+                            </h3>
+                            <button class="text-xs font-bold text-indigo-400 hover:text-indigo-300 transition-colors">View Schedule</button>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-4 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group cursor-pointer">
+                                <div class="bg-evolve-900 border border-white/10 rounded-lg p-2 text-center min-w-[60px]">
+                                    <div class="text-xs font-bold text-indigo-400 uppercase">Fri</div><div class="text-xl font-black text-white">03</div>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-white">FIFA 26 House Tournament</h4>
+                                    <p class="text-sm text-gray-400 flex items-center gap-1 mt-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Common Room • 18:00</p>
+                                </div>
+                                <div class="hidden md:flex items-center gap-2 bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full text-xs font-bold border border-emerald-500/20">
+                                    <i data-lucide="coins" class="w-3 h-3"></i> +250 XP
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-colors group cursor-pointer">
+                                <div class="bg-evolve-900 border border-white/10 rounded-lg p-2 text-center min-w-[60px]">
+                                    <div class="text-xs font-bold text-emerald-400 uppercase">Mon</div><div class="text-xl font-black text-white">06</div>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-white">Workshop: Batch Cooking on a Budget</h4>
+                                    <p class="text-sm text-gray-400 flex items-center gap-1 mt-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Kitchen B • 17:30</p>
+                                </div>
+                                <div class="hidden md:flex items-center gap-2 bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full text-xs font-bold border border-emerald-500/20">
+                                    <i data-lucide="coins" class="w-3 h-3"></i> +500 XP
+                                </div>
+                            </div>
+                             <div class="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-colors group cursor-pointer">
+                                <div class="bg-evolve-900 border border-white/10 rounded-lg p-2 text-center min-w-[60px]">
+                                    <div class="text-xs font-bold text-amber-400 uppercase">Wed</div><div class="text-xl font-black text-white">08</div>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-white">CV Building Drop-In</h4>
+                                    <p class="text-sm text-gray-400 flex items-center gap-1 mt-1"><i data-lucide="map-pin" class="w-3 h-3"></i> IT Suite • 15:00</p>
+                                </div>
+                                <div class="hidden md:flex items-center gap-2 bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full text-xs font-bold border border-emerald-500/20">
+                                    <i data-lucide="coins" class="w-3 h-3"></i> +300 XP
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-colors group cursor-pointer">
+                                <div class="bg-evolve-900 border border-white/10 rounded-lg p-2 text-center min-w-[60px]">
+                                    <div class="text-xs font-bold text-purple-400 uppercase">Sat</div><div class="text-xl font-black text-white">11</div>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-white">House 5-a-Side Football</h4>
+                                    <p class="text-sm text-gray-400 flex items-center gap-1 mt-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Ferndale Leisure Centre • 14:00</p>
+                                </div>
+                                <div class="hidden md:flex items-center gap-2 bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full text-xs font-bold border border-emerald-500/20">
+                                    <i data-lucide="coins" class="w-3 h-3"></i> +400 XP
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2, Col 3: House Co-op Widget -->
+                    <div class="lg:col-span-1 glass-panel p-6 rounded-2xl border border-fuchsia-500/30 bg-fuchsia-900/10 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-sm font-bold text-fuchsia-400 uppercase tracking-wider flex items-center gap-2">
+                                    <i data-lucide="users" class="w-4 h-4"></i> House Co-Op
+                                </h3>
+                                <span class="bg-fuchsia-500 text-white text-[10px] font-bold px-2 py-0.5 rounded">EPIC</span>
+                            </div>
+                            <h4 class="font-bold text-lg mb-2 text-white">Culture Cook-Off</h4>
+                            <p class="text-xs text-gray-300 mb-4">The house needs to contribute 5 homemade meals this week. Reward: Domino's Delivery for everyone.</p>
+                            
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="flex -space-x-2">
+                                    <img class="w-6 h-6 rounded-full border border-evolve-800 object-cover" src="https://randomuser.me/api/portraits/men/62.jpg">
+                                    <img class="w-6 h-6 rounded-full border border-evolve-800 object-cover" src="https://randomuser.me/api/portraits/men/32.jpg">
+                                    <div class="w-6 h-6 rounded-full border border-evolve-800 bg-gray-700 flex items-center justify-center text-[10px] font-bold text-white">+1</div>
+                                </div>
+                                <span class="text-xs text-gray-300 ml-2 font-bold">3 / 5 Meals</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-evolve-900 rounded-full overflow-hidden mt-2 border border-white/5">
+                                <div class="w-3/5 h-full bg-gradient-to-r from-fuchsia-600 to-indigo-500 rounded-full"></div>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('quests')" class="w-full mt-6 py-2 rounded-lg bg-fuchsia-600/20 text-fuchsia-300 text-sm font-bold hover:bg-fuchsia-600/40 border border-fuchsia-500/30 transition-colors">
+                            Contribute Meal
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 LIVE HOUSE MEETING TAB
+            =========================================== -->
+            <div id="meeting" class="tab-content h-full">
+                <div class="flex flex-col h-[85vh] max-h-[900px]">
+                    <header class="mb-4 shrink-0">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wider animate-pulse flex items-center gap-1">
+                                        <div class="w-2 h-2 bg-white rounded-full"></div> Live Now
+                                    </span>
+                                    <span class="text-gray-400 font-mono text-sm">Hosted by Oyama</span>
+                                </div>
+                                <h2 class="text-3xl md:text-4xl font-black tracking-tight">Sunday Catch-up Sync</h2>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- EXCLUSIVE CO-OP REWARD BANNER -->
+                    <div class="bg-gradient-to-r from-emerald-900/40 to-indigo-900/40 border border-emerald-500/30 p-4 rounded-2xl mb-4 shrink-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h4 class="text-emerald-400 font-bold flex items-center gap-2 mb-1 text-lg">
+                                <i data-lucide="smartphone" class="w-6 h-6"></i> Goal: Virtual Room Checks!
+                            </h4>
+                            <p class="text-sm text-gray-300 max-w-2xl">If all 8 residents join today's sync, tomorrow's room checks become 100% digital. Just pan your phone camera around your room for 10 seconds. Staff won't need to physically enter.</p>
+                        </div>
+                        <div class="text-left md:text-right shrink-0 bg-black/40 px-5 py-3 rounded-xl border border-emerald-500/20 flex items-center gap-4 md:block">
+                            <div class="text-3xl font-black text-white">5 <span class="text-gray-500 text-xl">/ 8</span></div>
+                            <div class="text-xs text-emerald-400 font-bold uppercase tracking-wider mt-1">Residents Present</div>
+                        </div>
+                    </div>
+
+                    <!-- Video Interface Container -->
+                    <div class="glass-panel rounded-3xl border border-indigo-500/30 flex-1 flex flex-col lg:flex-row overflow-hidden shadow-2xl relative min-h-0">
+                        
+                        <!-- Main Video Area -->
+                        <div class="flex-1 flex flex-col bg-evolve-900/60 relative overflow-hidden">
+                            
+                            <!-- Speaker / Presenter View -->
+                            <div class="flex-1 p-4 flex items-center justify-center relative min-h-0">
+                                <div class="w-full h-full max-w-4xl bg-gray-800 rounded-2xl overflow-hidden relative border border-indigo-500/40 shadow-[0_0_40px_rgba(99,102,241,0.15)] group">
+                                    <!-- OYAMA AVATAR -->
+                                    <img src="https://randomuser.me/api/portraits/women/68.jpg" class="w-full h-full object-cover opacity-90" alt="Oyama Speaker">
+                                    
+                                    <!-- Sound Wave Indicator -->
+                                    <div class="absolute top-4 right-4 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg flex items-center gap-1">
+                                        <div class="audio-wave"><span></span><span></span><span></span></div>
+                                    </div>
+                                    <!-- Nameplate -->
+                                    <div class="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md px-4 py-2 rounded-xl text-white font-bold text-sm flex items-center gap-2 border border-white/10">
+                                        <i data-lucide="mic" class="w-4 h-4 text-emerald-400"></i> Oyama (Housing Lead)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Grid of Participants -->
+                            <div class="h-28 lg:h-36 p-4 pt-0 grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3 overflow-x-auto custom-scrollbar shrink-0">
+                                <!-- User (You) -->
+                                <div class="video-participant bg-gray-800 rounded-xl overflow-hidden relative border-2 border-indigo-500">
+                                    <img src="https://randomuser.me/api/portraits/men/54.jpg" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-black/20"></div>
+                                    <div class="absolute bottom-2 left-2 bg-black/70 backdrop-blur px-2 py-0.5 rounded text-[10px] text-white font-bold flex items-center gap-1">
+                                        <i data-lucide="mic-off" class="w-3 h-3 text-red-400"></i> You
+                                    </div>
+                                </div>
+                                <!-- Other Resident 1 -->
+                                <div class="video-participant bg-gray-800 rounded-xl overflow-hidden relative border border-white/10">
+                                    <img src="https://randomuser.me/api/portraits/men/32.jpg" class="w-full h-full object-cover opacity-80">
+                                    <div class="absolute bottom-2 left-2 bg-black/70 backdrop-blur px-2 py-0.5 rounded text-[10px] text-white font-bold flex items-center gap-1">
+                                        <i data-lucide="mic-off" class="w-3 h-3 text-red-400"></i> Piotr (Staff)
+                                    </div>
+                                </div>
+                                <!-- Other Resident 2 -->
+                                <div class="video-participant bg-gray-800 rounded-xl overflow-hidden relative border border-white/10 flex items-center justify-center">
+                                    <div class="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white font-black text-xl">D</div>
+                                    <div class="absolute bottom-2 left-2 bg-black/70 backdrop-blur px-2 py-0.5 rounded text-[10px] text-white font-bold flex items-center gap-1">
+                                        <i data-lucide="mic-off" class="w-3 h-3 text-red-400"></i> Dan_99
+                                    </div>
+                                </div>
+                                <!-- Other Resident 3 -->
+                                <div class="video-participant bg-gray-800 rounded-xl overflow-hidden relative border border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                                    <img src="https://randomuser.me/api/portraits/men/22.jpg" class="w-full h-full object-cover">
+                                    <div class="absolute bottom-2 left-2 bg-black/70 backdrop-blur px-2 py-0.5 rounded text-[10px] text-white font-bold flex items-center gap-1">
+                                        <i data-lucide="mic" class="w-3 h-3 text-emerald-400"></i> Marcus_T
+                                    </div>
+                                </div>
+                                <!-- Other Resident 4 -->
+                                <div class="video-participant bg-gray-800 rounded-xl overflow-hidden relative border border-white/10 hidden sm:block">
+                                    <img src="https://randomuser.me/api/portraits/men/46.jpg" class="w-full h-full object-cover opacity-80">
+                                    <div class="absolute bottom-2 left-2 bg-black/70 backdrop-blur px-2 py-0.5 rounded text-[10px] text-white font-bold flex items-center gap-1">
+                                        <i data-lucide="mic-off" class="w-3 h-3 text-red-400"></i> Leon_99
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Meeting Controls Bottom Bar -->
+                            <div class="h-20 bg-evolve-900 border-t border-white/5 flex items-center justify-between px-6 shrink-0">
+                                <div class="text-sm font-bold text-gray-400 hidden md:block">04:12 <span class="mx-2">|</span> Sync Secure</div>
+                                
+                                <div class="flex items-center gap-3 md:gap-4 mx-auto md:mx-0">
+                                    <button class="w-12 h-12 rounded-full bg-evolve-700 hover:bg-evolve-600 border border-white/10 flex items-center justify-center transition-colors group relative" onclick="this.querySelector('i').classList.toggle('text-red-400'); this.querySelector('i').classList.toggle('text-white'); this.querySelector('i').setAttribute('data-lucide', this.querySelector('i').getAttribute('data-lucide') === 'mic-off' ? 'mic' : 'mic-off'); lucide.createIcons();">
+                                        <i data-lucide="mic-off" class="w-5 h-5 text-red-400"></i>
+                                    </button>
+                                    <button class="w-12 h-12 rounded-full bg-evolve-700 hover:bg-evolve-600 border border-white/10 flex items-center justify-center transition-colors group" onclick="this.querySelector('i').classList.toggle('text-red-400'); this.querySelector('i').classList.toggle('text-white'); this.querySelector('i').setAttribute('data-lucide', this.querySelector('i').getAttribute('data-lucide') === 'video-off' ? 'video' : 'video-off'); lucide.createIcons();">
+                                        <i data-lucide="video" class="w-5 h-5 text-white"></i>
+                                    </button>
+                                    <button class="w-12 h-12 rounded-full bg-evolve-700 hover:bg-evolve-600 border border-white/10 flex items-center justify-center transition-colors group">
+                                        <i data-lucide="monitor-up" class="w-5 h-5 text-white"></i>
+                                    </button>
+                                    <button class="w-12 h-12 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center transition-colors shadow-lg shadow-red-500/20" onclick="switchTab('dashboard')">
+                                        <i data-lucide="phone-off" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="hidden md:flex items-center gap-2">
+                                    <button class="p-2 text-gray-400 hover:text-white transition-colors"><i data-lucide="smile-plus" class="w-5 h-5"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat & Poll Sidebar -->
+                        <div class="w-full lg:w-80 bg-evolve-800/80 border-t lg:border-t-0 lg:border-l border-white/5 flex flex-col shrink-0 min-h-[350px]">
+                            
+                            <!-- ACTIVE VOTE COMPONENT -->
+                            <div class="p-4 border-b border-indigo-500/30 bg-indigo-900/20 shrink-0">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-bold text-indigo-300 text-xs uppercase tracking-wider flex items-center gap-1">
+                                        <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Active House Poll
+                                    </h3>
+                                    <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded font-bold">In Progress</span>
+                                </div>
+                                <p class="text-sm text-white font-bold mb-3">Should we change quiet hours on Friday nights to 11 PM instead of 10 PM?</p>
+                                
+                                <div class="space-y-2">
+                                    <button onclick="castVote('yes')" class="w-full relative overflow-hidden bg-evolve-900 border border-white/10 rounded-lg p-2 text-left group transition-colors hover:border-emerald-500/50">
+                                        <div class="absolute top-0 left-0 h-full bg-emerald-500/20 vote-bar" id="vote-bar-yes" style="width: 60%"></div>
+                                        <div class="relative z-10 flex justify-between items-center text-xs font-bold text-gray-200">
+                                            <span>Yes, push to 11 PM</span>
+                                            <span id="vote-pct-yes">60%</span>
+                                        </div>
+                                    </button>
+                                    <button onclick="castVote('no')" class="w-full relative overflow-hidden bg-evolve-900 border border-white/10 rounded-lg p-2 text-left group transition-colors hover:border-red-500/50">
+                                        <div class="absolute top-0 left-0 h-full bg-red-500/20 vote-bar" id="vote-bar-no" style="width: 40%"></div>
+                                        <div class="relative z-10 flex justify-between items-center text-xs font-bold text-gray-200">
+                                            <span>No, keep at 10 PM</span>
+                                            <span id="vote-pct-no">40%</span>
+                                        </div>
+                                    </button>
+                                </div>
+                                <p class="text-[10px] text-gray-500 text-center mt-2" id="vote-status">3 residents have voted so far.</p>
+                            </div>
+
+                            <!-- Chat Messages -->
+                            <div class="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-4 bg-evolve-900/30">
+                                <div class="text-xs text-center text-gray-500 my-2 font-bold bg-black/20 py-1 rounded-full border border-white/5">Meeting Recording Started</div>
+                                
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="font-bold text-indigo-300 text-sm">Piotr (Staff)</span><span class="text-[10px] text-gray-500">10:02 AM</span>
+                                    </div>
+                                    <div class="text-sm text-gray-200">Hey everyone, drop a 🖐️ in chat if you can hear us okay. We are waiting on 3 more to get the digital room check reward!</div>
+                                </div>
+
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="font-bold text-emerald-300 text-sm">Marcus_T</span><span class="text-[10px] text-gray-500">10:02 AM</span>
+                                    </div>
+                                    <div class="text-sm text-gray-200">🖐️ all good. Texting Sammy now to wake up and join so we can skip the physical room checks tomorrow lol.</div>
+                                </div>
+                                
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="font-bold text-indigo-300 text-sm">Oyama</span><span class="text-[10px] text-gray-500">10:04 AM</span>
+                                    </div>
+                                    <div class="text-sm text-gray-200 bg-indigo-500/20 p-2 rounded-lg border border-indigo-500/30">
+                                        Also please vote on the quiet hours poll above! Need a majority to change the house rules.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border-t border-white/5 bg-evolve-900/50 shrink-0">
+                                <form onsubmit="event.preventDefault(); const inp = document.getElementById('meeting-chat-input'); if(inp.value) { /* Handle add message logic */ inp.value=''; }" class="relative">
+                                    <input type="text" id="meeting-chat-input" placeholder="Type a message..." class="w-full bg-black/40 border border-white/10 rounded-xl pl-4 pr-10 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                                    <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-indigo-400 hover:text-indigo-300 transition-colors">
+                                        <i data-lucide="send" class="w-4 h-4"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 LOCAL MISSIONS TAB
+            =========================================== -->
+            <div id="local" class="tab-content">
+                <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-bold mb-4">
+                            <i data-lucide="briefcase" class="w-4 h-4"></i> Career & Community Building
+                        </div>
+                        <h2 class="text-4xl md:text-5xl font-black tracking-tight mb-4">Local Missions</h2>
+                        <p class="text-gray-400 text-lg max-w-3xl">Partner with local Lambeth businesses, charities, and our own staff. Push your boundaries, build your CV with real references, and earn massive XP.</p>
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- NEW MISSION: London-Wide Evolving Challenge -->
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl neon-border-epic relative overflow-hidden group flex flex-col">
+                        <div class="absolute inset-0 bg-gradient-to-br from-purple-900/20 to-transparent pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-col h-full">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center shrink-0">
+                                        <span class="text-3xl">🚇</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-black text-2xl text-white">London Outreach</h3>
+                                        <p class="text-purple-400 font-bold text-sm">Zone 1-3 Homeless Support</p>
+                                    </div>
+                                </div>
+                                <span class="bg-purple-600 text-white font-black text-xs px-3 py-1.5 rounded-lg shadow-[0_0_15px_rgba(147,51,234,0.5)]">+4,000 XP</span>
+                            </div>
+                            <p class="text-gray-300 mb-6 flex-1">This challenge evolves across London. Start by sorting donations in Lambeth, then progress to serving hot food in Victoria, and finally join the night outreach team in Camden. Travel costs covered.</p>
+                            <div class="bg-black/40 rounded-xl p-4 border border-purple-500/20 mb-6">
+                                <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Mission Perks</h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-center gap-2 text-sm text-purple-300"><i data-lucide="badge-check" class="w-4 h-4"></i> Mayor of London Volunteer Cert</li>
+                                    <li class="flex items-center gap-2 text-sm text-purple-300"><i data-lucide="train" class="w-4 h-4"></i> Free Weekly Travelcard</li>
+                                </ul>
+                            </div>
+                            <button onclick="applyMission('London Outreach')" class="w-full py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition-all shadow-lg shadow-purple-500/20 text-lg flex justify-center items-center gap-2 mt-auto">
+                                Apply for Mission <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- NEW MISSION: Masterclass with Joan and Abdi -->
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl neon-border-gold relative overflow-hidden group flex flex-col">
+                        <div class="relative z-10 flex flex-col h-full">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center shrink-0">
+                                        <span class="text-3xl">🛎️</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-black text-2xl text-white">Evolve Masterclass</h3>
+                                        <p class="text-yellow-400 font-bold text-sm">Front Desk Reception</p>
+                                    </div>
+                                </div>
+                                <span class="bg-yellow-600 text-white font-black text-xs px-3 py-1.5 rounded-lg shadow-[0_0_15px_rgba(202,138,4,0.5)]">+3,000 XP</span>
+                            </div>
+                            <p class="text-gray-300 mb-6 flex-1">Shadow Joan and Abdi at the main Evolve reception desk. Learn how to manage guests, answer professional calls, handle difficult situations, and use the booking software.</p>
+                            <div class="bg-black/40 rounded-xl p-4 border border-yellow-500/20 mb-6">
+                                <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Mission Perks</h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-center gap-2 text-sm text-yellow-300"><i data-lucide="file-check-2" class="w-4 h-4"></i> Professional Admin Reference for CV</li>
+                                    <li class="flex items-center gap-2 text-sm text-yellow-300"><i data-lucide="pizza" class="w-4 h-4"></i> Lunch covered with the staff team</li>
+                                </ul>
+                            </div>
+                            <button onclick="applyMission('Evolve Masterclass')" class="w-full py-3.5 rounded-xl bg-yellow-600 hover:bg-yellow-500 text-white font-bold transition-all shadow-lg shadow-yellow-500/20 text-lg flex justify-center items-center gap-2 mt-auto">
+                                Apply for Mission <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mission 3: Battersea Dogs Home -->
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl border border-white/10 hover:border-emerald-500/50 transition-colors relative overflow-hidden flex flex-col">
+                        <div class="relative z-10 flex flex-col h-full">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center shrink-0">
+                                        <span class="text-3xl">🐕</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-black text-2xl text-white">Battersea Dogs Home</h3>
+                                        <p class="text-emerald-400 font-bold text-sm">Canine Companion Week</p>
+                                    </div>
+                                </div>
+                                <span class="bg-evolve-800 text-emerald-400 border border-emerald-500/30 font-black text-xs px-3 py-1.5 rounded-lg">+2,500 XP</span>
+                            </div>
+                            <p class="text-gray-300 mb-6 flex-1">Commit to 3 afternoon shifts this week helping the staff walk, feed, and socialize rescue dogs. A massive help to the community and great for your own mental health.</p>
+                            <button onclick="applyMission('Battersea Dogs Home')" class="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition-all text-lg border border-white/10 mt-auto">View Details</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Mission 4: Evolve Tech Mentor -->
+                    <div class="glass-panel p-6 md:p-8 rounded-3xl border border-white/10 hover:border-emerald-500/50 transition-colors relative overflow-hidden flex flex-col">
+                        <div class="relative z-10 flex flex-col h-full">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-3xl">💻</span></div>
+                                    <div>
+                                        <h3 class="font-black text-2xl text-white">Digital Champion</h3><p class="text-emerald-400 font-bold text-sm">Help Older Residents</p>
+                                    </div>
+                                </div>
+                                <span class="bg-evolve-800 text-emerald-400 border border-emerald-500/30 font-black text-xs px-3 py-1.5 rounded-lg">+2,000 XP</span>
+                            </div>
+                            <p class="text-gray-300 mb-6 flex-1">Partner with local libraries in Lambeth to run a 2-hour drop-in session helping elderly residents set up their smartphones, email accounts, and stay safe online.</p>
+                            <button onclick="applyMission('Digital Champion')" class="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition-all text-lg border border-white/10 mt-auto">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 SERVICES HUB TAB
+            =========================================== -->
+            <div id="services" class="tab-content">
+                <div id="services-menu" class="view-section active">
+                    <header class="mb-10">
+                        <h2 class="text-4xl md:text-5xl font-black tracking-tight mb-4">Services Hub</h2>
+                        <p class="text-gray-400 text-lg">Confidential support, medical access, and house maintenance.</p>
+                        <!-- Policy Notice -->
+                        <div class="mt-4 inline-flex items-start gap-2 bg-red-500/10 border border-red-500/30 px-4 py-2 rounded-xl">
+                            <i data-lucide="alert-circle" class="w-5 h-5 text-red-400 shrink-0"></i>
+                            <p class="text-sm text-red-200 font-bold">House Policy: You must log at least <span class="text-white">one Strategy Session</span> with an advisor every <span class="text-white">14 days</span>.</p>
+                        </div>
+                    </header>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Keyworker -->
+                        <div onclick="showServiceView('booking-calendar')" class="glass-panel p-8 rounded-3xl border border-indigo-500/50 bg-indigo-900/10 cursor-pointer transition-all group relative overflow-hidden shadow-[0_0_30px_rgba(99,102,241,0.1)] hover:shadow-[0_0_40px_rgba(99,102,241,0.2)]">
+                            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><i data-lucide="calendar-clock" class="w-24 h-24 text-indigo-400"></i></div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold mb-4 border border-emerald-500/20"><i data-lucide="coins" class="w-3 h-3"></i> Up to +500 XP</div>
+                            <h3 class="text-2xl font-black mb-2 text-white">Strategy Session</h3>
+                            <p class="text-gray-400 text-sm mb-6 max-w-xs">Book your mandatory 1-on-1 with your chosen advisor to discuss housing, careers, or wellbeing.</p>
+                            <span class="bg-indigo-600 text-white font-bold px-4 py-2 rounded-lg group-hover:bg-indigo-500 transition-colors inline-flex items-center gap-2">Book Now <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                        </div>
+                        <!-- Counsellor -->
+                        <div class="glass-panel p-8 rounded-3xl border border-blue-500/20 hover:bg-blue-900/20 cursor-pointer transition-all group relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><i data-lucide="brain-circuit" class="w-24 h-24 text-blue-400"></i></div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs font-bold mb-4 border border-blue-500/20"><i data-lucide="shield" class="w-3 h-3"></i> 100% Confidential</div>
+                            <h3 class="text-2xl font-bold mb-2">Mental Health Support</h3>
+                            <p class="text-gray-400 text-sm mb-6 max-w-xs">Connect with our off-site counselling partners. Secure and completely private.</p>
+                            <span class="text-blue-400 font-bold group-hover:translate-x-2 transition-transform flex items-center gap-1">Request Referral <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Inner View 2: Calendar & Format -->
+                <div id="booking-calendar" class="view-section">
+                    <button onclick="showServiceView('services-menu')" class="text-gray-400 hover:text-white mb-6 flex items-center gap-2 transition-colors">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i> Back to Hub
+                    </button>
+                    <div class="glass-panel rounded-3xl p-6 md:p-8 border border-white/10 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-[-50%] right-[-10%] w-96 h-96 bg-indigo-600/20 rounded-full blur-[100px] pointer-events-none"></div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 relative z-10">
+                            <!-- Left Col: Configuration -->
+                            <div class="space-y-8">
+                                <div>
+                                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-xs text-white">1</span> Select Advisor</h3>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="advisor-options">
+                                        <!-- Oyama -->
+                                        <button class="advisor-option p-3 rounded-xl border border-indigo-500 bg-indigo-900/20 text-left hover:bg-white/10 transition-all flex gap-3 items-start group selected">
+                                            <img src="https://randomuser.me/api/portraits/women/68.jpg" class="w-12 h-12 rounded-full object-cover shrink-0 border-2 border-indigo-400 group-hover:border-indigo-400 transition-colors">
+                                            <div>
+                                                <div class="font-bold text-sm text-white">Oyama</div>
+                                                <div class="text-[10px] text-indigo-300 font-bold mb-1">Housing Lead</div>
+                                                <p class="text-[10px] text-gray-400 leading-tight">4 kids, 13 grandkids. Need cooking advice or life truths? She knows exactly what she's doing.</p>
+                                            </div>
+                                        </button>
+                                        <!-- Charlie -->
+                                        <button class="advisor-option p-3 rounded-xl border border-white/10 bg-white/5 text-left hover:bg-white/10 transition-all flex gap-3 items-start group">
+                                            <!-- FEMALE AVATAR FOR CHARLIE -->
+                                            <img src="https://randomuser.me/api/portraits/women/12.jpg" class="w-12 h-12 rounded-full object-cover shrink-0 border-2 border-transparent group-hover:border-indigo-400 transition-colors">
+                                            <div>
+                                                <div class="font-bold text-sm text-white">Charlie</div>
+                                                <div class="text-[10px] text-amber-300 font-bold mb-1">The Local Legend</div>
+                                                <p class="text-[10px] text-gray-400 leading-tight">Brixton born & bred. Need to navigate the hood or find a cheap fade? She's your girl.</p>
+                                            </div>
+                                        </button>
+                                        <!-- Piotr -->
+                                        <button class="advisor-option p-3 rounded-xl border border-white/10 bg-white/5 text-left hover:bg-white/10 transition-all flex gap-3 items-start group">
+                                            <img src="https://randomuser.me/api/portraits/men/32.jpg" class="w-12 h-12 rounded-full object-cover shrink-0 border-2 border-transparent group-hover:border-indigo-400 transition-colors">
+                                            <div>
+                                                <div class="font-bold text-sm text-white">Piotr</div>
+                                                <div class="text-[10px] text-blue-300 font-bold mb-1">Careers Lead</div>
+                                                <p class="text-[10px] text-gray-400 leading-tight">Tech & Career. Ex-Disney, HBO, & Sony Exec. Wanna climb the corpo ladder? Let's talk.</p>
+                                            </div>
+                                        </button>
+                                        <!-- Althea -->
+                                        <button class="advisor-option p-3 rounded-xl border border-white/10 bg-white/5 text-left hover:bg-white/10 transition-all flex gap-3 items-start group">
+                                            <img src="https://randomuser.me/api/portraits/women/49.jpg" class="w-12 h-12 rounded-full object-cover shrink-0 border-2 border-transparent group-hover:border-indigo-400 transition-colors">
+                                            <div>
+                                                <div class="font-bold text-sm text-white">Althea</div>
+                                                <div class="text-[10px] text-emerald-300 font-bold mb-1">Wellbeing Lead</div>
+                                                <p class="text-[10px] text-gray-400 leading-tight">Resident herbologist & art critic. For when you need good vibes, plants, and grounded advice.</p>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-xs text-white">2</span> Select Format & Earn XP</h3>
+                                    <p class="text-xs text-gray-400 mb-3">Push yourself outside your comfort zone. The more direct the interaction, the higher your XP reward.</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="format-options">
+                                        <button class="format-option p-3 rounded-lg border border-white/10 text-left hover:bg-white/10 transition-all flex justify-between items-center group" data-xp="50">
+                                            <span class="text-sm font-semibold flex items-center gap-2"><i data-lucide="message-square" class="w-4 h-4 text-gray-400 group-hover:text-white"></i> By Text</span>
+                                            <span class="text-xs font-black format-xp">+50 XP</span>
+                                        </button>
+                                        <button class="format-option p-3 rounded-lg border border-white/10 text-left hover:bg-white/10 transition-all flex justify-between items-center group" data-xp="100">
+                                            <span class="text-sm font-semibold flex items-center gap-2"><i data-lucide="mic" class="w-4 h-4 text-gray-400 group-hover:text-white"></i> Voice Notes</span>
+                                            <span class="text-xs font-black format-xp">+100 XP</span>
+                                        </button>
+                                        <button class="format-option p-3 rounded-lg border border-white/10 text-left hover:bg-white/10 transition-all flex justify-between items-center group" data-xp="150">
+                                            <span class="text-sm font-semibold flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-gray-400 group-hover:text-white"></i> Live Voice Call</span>
+                                            <span class="text-xs font-black format-xp">+150 XP</span>
+                                        </button>
+                                        <button class="format-option p-3 rounded-lg border border-white/10 text-left hover:bg-white/10 transition-all flex justify-between items-center group" data-xp="250">
+                                            <span class="text-sm font-semibold flex items-center gap-2"><i data-lucide="video" class="w-4 h-4 text-gray-400 group-hover:text-white"></i> Video Call</span>
+                                            <span class="text-xs font-black format-xp">+250 XP</span>
+                                        </button>
+                                        <button class="format-option sm:col-span-2 p-3 rounded-lg border border-emerald-500/30 text-left hover:bg-emerald-500/20 bg-emerald-900/10 transition-all flex justify-between items-center group" data-xp="500">
+                                            <span class="text-sm font-semibold flex items-center gap-2 text-white"><i data-lucide="users" class="w-5 h-5 text-emerald-400"></i> Face-to-Face (Office)</span>
+                                            <span class="text-sm font-black text-emerald-400 format-xp shadow-lg shadow-emerald-500/20">+500 XP</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Col: Time & Confirmation -->
+                            <div class="space-y-8 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-4">
+                                        <h3 class="text-lg font-bold flex items-center gap-2"><span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-xs text-white">3</span> Select Time</h3>
+                                        <span class="text-sm font-bold text-indigo-400 bg-indigo-500/10 px-2 py-1 rounded">April 2026</span>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-3" id="time-slots">
+                                        <button class="time-slot py-2 rounded-lg border border-white/10 text-sm font-semibold hover:bg-white/10 transition-all">Wed 1st - 09:00</button>
+                                        <button class="time-slot py-2 rounded-lg border border-white/10 text-sm font-semibold hover:bg-white/10 transition-all">Thu 2nd - 11:30</button>
+                                        <button class="time-slot py-2 rounded-lg border border-white/10 text-sm font-semibold hover:bg-white/10 transition-all opacity-30 cursor-not-allowed">Fri 3rd - 10:00</button>
+                                        <button class="time-slot py-2 rounded-lg border border-white/10 text-sm font-semibold hover:bg-white/10 transition-all">Mon 6th - 14:00</button>
+                                        <button class="time-slot py-2 rounded-lg border border-white/10 text-sm font-semibold hover:bg-white/10 transition-all">Tue 7th - 15:30</button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-evolve-900/80 rounded-xl p-5 border border-indigo-500/30">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <span class="text-gray-400">Topic</span>
+                                        <select id="meeting-topic" class="bg-transparent border-none text-white font-bold text-right focus:ring-0 cursor-pointer outline-none">
+                                            <option>General Catch-up</option><option>Housing Plan</option><option>Finances / Budget</option>
+                                            <option>Career/Job Hunt</option><option>Mental Health</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-4">
+                                        <button onclick="generateAgenda()" id="btn-agenda" class="w-full text-xs py-2 rounded-lg border border-purple-500/50 bg-purple-500/10 text-purple-300 font-bold hover:bg-purple-500/20 transition-all flex justify-center items-center gap-2">
+                                            ✨ Suggest AI Talking Points
+                                        </button>
+                                        <div id="agenda-output" class="hidden mt-2 text-sm text-gray-300 bg-black/50 p-3 rounded-lg border border-white/5"></div>
+                                    </div>
+                                    <button onclick="confirmBooking()" class="w-full bg-white text-black hover:bg-gray-200 py-4 rounded-xl font-black tracking-wide uppercase transition-all hover:scale-[1.02] active:scale-95 flex justify-center items-center gap-2">
+                                        Confirm Booking & Claim XP <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 QUESTS & CO-OP TAB
+            =========================================== -->
+            <div id="quests" class="tab-content h-full">
+                <header class="mb-8">
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight mb-2">Quests & Co-Op</h2>
+                    <p class="text-gray-400 text-lg">Level up your own stats, or push boundaries with the whole house.</p>
+                </header>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Quests List (Left) -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div>
+                            <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-fuchsia-400"><i data-lucide="users" class="w-5 h-5"></i> House Co-Op</h3>
+                            
+                            <!-- Co-Op Quest 1 -->
+                            <div class="glass-panel p-5 rounded-2xl neon-border-epic bg-fuchsia-900/10 cursor-pointer mb-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-bold text-lg text-white">Culture Cook-Off</h4>
+                                    <span class="text-white font-bold text-xs bg-fuchsia-500 px-2 py-1 rounded">EPIC</span>
+                                </div>
+                                <p class="text-sm text-gray-300 mb-4">5 housemates must cook and share a dish from their home country.</p>
+                                <div class="bg-black/30 rounded-xl p-3 mb-3 border border-fuchsia-500/20">
+                                    <p class="text-xs font-bold text-fuchsia-300 mb-1">House Progress: 3/5 Meals</p>
+                                    <div class="w-full h-2 bg-evolve-900 rounded-full overflow-hidden mb-2">
+                                        <div class="w-3/5 h-full bg-gradient-to-r from-fuchsia-600 to-indigo-500 rounded-full"></div>
+                                    </div>
+                                </div>
+                                <button class="w-full py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold transition-colors">Commit (+1000 XP)</button>
+                            </div>
+
+                            <!-- Co-Op Quest 2 -->
+                            <div class="glass-panel p-5 rounded-2xl border border-fuchsia-500/30 hover:border-fuchsia-500 transition-colors cursor-pointer">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-bold text-lg text-white">Backyard Revival</h4>
+                                    <span class="text-fuchsia-300 font-bold text-xs bg-fuchsia-500/20 border border-fuchsia-500/30 px-2 py-1 rounded">+800 XP</span>
+                                </div>
+                                <p class="text-sm text-gray-300 mb-4">The back garden is overgrown. 4 residents need to team up with Althea this Saturday to clear the weeds and set up the BBQ area.</p>
+                                <div class="w-full h-2 bg-evolve-900 rounded-full overflow-hidden mb-2">
+                                    <div class="w-2/4 h-full bg-fuchsia-500 rounded-full"></div>
+                                </div>
+                                <p class="text-xs text-gray-400 text-right">2/4 Claimed</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-gray-300"><i data-lucide="user" class="w-5 h-5"></i> Solo Quests</h3>
+                            <div class="space-y-4">
+                                <div class="glass-panel p-4 rounded-2xl border border-white/5 hover:border-emerald-500/30 transition-colors cursor-pointer" onclick="document.getElementById('ai-input').value='Can you help me with the Financial Survival quest? I need a cheap recipe idea.';">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="font-bold text-white">Financial Survival</h4>
+                                        <span class="text-emerald-400 font-bold text-xs bg-emerald-400/10 px-2 py-1 rounded border border-emerald-400/20">+500 XP</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400 mb-3">Cook a healthy meal for under £3 and upload the receipt/photo to the chat.</p>
+                                </div>
+                                <div class="glass-panel p-4 rounded-2xl border border-white/5 hover:border-indigo-500/30 transition-colors cursor-pointer" onclick="document.getElementById('ai-input').value='How do I start building a resume? I have no experience.';">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="font-bold text-white">Resume Builder</h4>
+                                        <span class="text-indigo-400 font-bold text-xs bg-indigo-400/10 px-2 py-1 rounded border border-indigo-400/20">+300 XP</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400 mb-3">Draft your first CV using the portal template and send to Piotr.</p>
+                                </div>
+                                <div class="glass-panel p-4 rounded-2xl border border-white/5 hover:border-amber-500/30 transition-colors cursor-pointer" onclick="document.getElementById('ai-input').value='I want to do the Gym Rat quest. Can you give me a beginner 3-day workout split?';">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="font-bold text-white">Gym Rat</h4>
+                                        <span class="text-amber-400 font-bold text-xs bg-amber-400/10 px-2 py-1 rounded border border-amber-400/20">+400 XP</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Log 3 workouts this week using your PureGym pass and snap a selfie by the weights.</p>
+                                </div>
+                                <div class="glass-panel p-4 rounded-2xl border border-white/5 hover:border-teal-500/30 transition-colors cursor-pointer" onclick="document.getElementById('ai-input').value='Althea told me to try mindfulness for my anxiety. Where do I start?';">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="font-bold text-white">Zen Master</h4>
+                                        <span class="text-teal-400 font-bold text-xs bg-teal-400/10 px-2 py-1 rounded border border-teal-400/20">+250 XP</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Complete 5 consecutive days of a 10-minute meditation app (Headspace/Calm) to lower anxiety.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Coach Terminal (Right) -->
+                    <div class="lg:col-span-2 glass-panel rounded-3xl border border-indigo-500/20 shadow-2xl flex flex-col overflow-hidden relative h-[600px] lg:h-auto">
+                        <div class="p-4 bg-evolve-900/80 border-b border-white/5 flex items-center gap-3 relative z-10">
+                            <div class="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center border border-indigo-500/30">
+                                <i data-lucide="bot" class="text-indigo-400 w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white flex items-center gap-2">Nexus AI Guide <span class="bg-indigo-500 text-[10px] px-1.5 py-0.5 rounded font-black text-white uppercase">Beta</span></h3>
+                                <p class="text-xs text-indigo-300">Your personal co-op partner for life skills & quests.</p>
+                            </div>
+                        </div>
+                        <div id="ai-chat-box" class="flex-1 p-6 overflow-y-auto space-y-6 relative z-10">
+                            <div class="flex gap-4 ai-message">
+                                <div class="w-8 h-8 rounded bg-indigo-500/20 flex-shrink-0 flex items-center justify-center border border-indigo-500/30">
+                                    <i data-lucide="bot" class="text-indigo-400 w-4 h-4"></i>
+                                </div>
+                                <div class="bg-evolve-800 p-4 rounded-2xl rounded-tl-none border border-white/5 text-sm text-gray-200">
+                                    Yo Mohamed! Ready to tackle your solo quests or jump into a Local Mission? I'm here to help you prep, give you budget recipes, build a workout split, or help structure that CV.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-evolve-900/80 border-t border-white/5 relative z-10">
+                            <form id="ai-form" onsubmit="handleChatSubmit(event)" class="flex gap-2 relative">
+                                <input type="text" id="ai-input" placeholder="Ask for tips, recipes, workout plans, or quest help..." class="flex-1 bg-evolve-800 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <button type="submit" id="btn-chat-submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 rounded-xl font-bold transition-colors">✨ Ask</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 THE LEGACY DROP TAB
+            =========================================== -->
+            <div id="legacy" class="tab-content">
+                <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-bold mb-4">
+                            <i data-lucide="archive" class="w-4 h-4"></i> House Archives
+                        </div>
+                        <h2 class="text-4xl md:text-5xl font-black tracking-tight mb-4">The Legacy Drop</h2>
+                        <p class="text-gray-400 text-lg max-w-2xl">Wisdom, vibes, and survival hacks left behind by the residents who levelled up before you. Take what you need, leave what you know.</p>
+                    </div>
+                    <button onclick="openLegacyModal()" class="bg-teal-600 hover:bg-teal-500 text-white px-6 py-4 rounded-xl font-bold shadow-lg shadow-teal-500/25 transition-all hover:scale-105 flex items-center gap-2 whitespace-nowrap">
+                        <i data-lucide="arrow-down-to-line" class="w-5 h-5"></i> Drop Knowledge (+500 XP)
+                    </button>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Drop 1 -->
+                    <div class="glass-panel rounded-2xl border border-teal-500/20 overflow-hidden hover:border-teal-500/50 transition-colors">
+                        <div class="p-5 border-b border-white/5 bg-gradient-to-r from-teal-900/30 to-transparent flex justify-between items-start">
+                            <div class="flex items-center gap-3">
+                                <img src="https://randomuser.me/api/portraits/men/22.jpg" class="w-10 h-10 rounded-full border-2 border-teal-500 object-cover">
+                                <div><div class="font-bold text-sm text-white flex items-center gap-2">Marcus_T <span class="bg-teal-500/20 text-teal-400 text-[9px] px-1.5 py-0.5 rounded font-black uppercase border border-teal-500/30">Alumni</span></div></div>
+                            </div>
+                            <div class="bg-evolve-900 p-2 rounded-lg text-teal-400"><i data-lucide="music" class="w-4 h-4"></i></div>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-gray-200 text-sm mb-4 leading-relaxed">"When the anxiety hits at night and the house gets loud, stick this on. Carried me through my first two weeks here when I was struggling to sleep."</p>
+                            <div class="bg-evolve-900 rounded-xl p-3 flex items-center gap-3 border border-white/5 cursor-pointer">
+                                <div class="w-10 h-10 bg-gradient-to-br from-gray-700 to-gray-900 rounded-lg flex items-center justify-center shrink-0"><i data-lucide="play" class="w-5 h-5 text-white ml-1"></i></div>
+                                <div class="flex-1 overflow-hidden"><p class="font-bold text-sm text-white truncate">Starlight</p><p class="text-xs text-gray-400 truncate">Dave</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Drop 2: Local Hack -->
+                    <div class="glass-panel rounded-2xl border border-amber-500/20 overflow-hidden hover:border-amber-500/50 transition-colors">
+                        <div class="p-5 border-b border-white/5 bg-gradient-to-r from-amber-900/20 to-transparent flex justify-between items-start">
+                            <div class="flex items-center gap-3">
+                                <img src="https://randomuser.me/api/portraits/men/46.jpg" class="w-10 h-10 rounded-full border-2 border-amber-500 object-cover">
+                                <div><div class="font-bold text-sm text-white flex items-center gap-2">Leon_99</div></div>
+                            </div>
+                            <div class="bg-evolve-900 p-2 rounded-lg text-amber-400"><i data-lucide="map-pin" class="w-4 h-4"></i></div>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-amber-400 mb-2 text-lg">✂️ The £10 Fade Secret</h4>
+                            <p class="text-gray-300 text-sm leading-relaxed mb-4">"The barbershop next to the main station (Top Kuts) does £10 fades on Tuesday mornings. Tell the owner, Jamal, that you live at Evolve. He looks after the house."</p>
+                        </div>
+                    </div>
+
+                    <!-- Drop 3: Tenancy Hack -->
+                    <div class="glass-panel rounded-2xl border border-indigo-500/20 overflow-hidden hover:border-indigo-500/50 transition-colors">
+                        <div class="p-5 border-b border-white/5 bg-gradient-to-r from-indigo-900/30 to-transparent flex justify-between items-start">
+                            <div class="flex items-center gap-3">
+                                <img src="https://randomuser.me/api/portraits/men/11.jpg" class="w-10 h-10 rounded-full border-2 border-indigo-500 object-cover">
+                                <div><div class="font-bold text-sm text-white flex items-center gap-2">Sammy_G <span class="bg-teal-500/20 text-teal-400 text-[9px] px-1.5 py-0.5 rounded font-black uppercase border border-teal-500/30">Alumni</span></div></div>
+                            </div>
+                            <div class="bg-evolve-900 p-2 rounded-lg text-indigo-400"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-indigo-300 mb-2 text-lg">📸 Day 1 Survival Rule</h4>
+                            <p class="text-gray-300 text-sm leading-relaxed">"Take pictures of your electricity meter and any damage in your room the EXACT day you move in. Email it to yourself to get a timestamp. Saved me a £150 charge when I left."</p>
+                        </div>
+                    </div>
+
+                    <!-- Drop 4: Food Hack -->
+                    <div class="glass-panel rounded-2xl border border-pink-500/20 overflow-hidden hover:border-pink-500/50 transition-colors">
+                        <div class="p-5 border-b border-white/5 bg-gradient-to-r from-pink-900/30 to-transparent flex justify-between items-start">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full border-2 border-pink-500 bg-gray-800 flex items-center justify-center font-bold text-lg text-white">AJ</div>
+                                <div><div class="font-bold text-sm text-white flex items-center gap-2">AJ_2004</div></div>
+                            </div>
+                            <div class="bg-evolve-900 p-2 rounded-lg text-pink-400"><i data-lucide="pizza" class="w-4 h-4"></i></div>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-pink-400 mb-2 text-lg">🛒 Too Good To Go App</h4>
+                            <p class="text-gray-300 text-sm leading-relaxed">"Download the 'Too Good To Go' app immediately. The Greggs down the road puts magic bags on there at 4:30 PM. You get like £12 worth of sausage rolls and sandwiches for £2.59."</p>
+                        </div>
+                    </div>
+
+                    <!-- Drop 5: Career Hack -->
+                    <div class="glass-panel rounded-2xl border border-blue-500/20 overflow-hidden hover:border-blue-500/50 transition-colors">
+                        <div class="p-5 border-b border-white/5 bg-gradient-to-r from-blue-900/30 to-transparent flex justify-between items-start">
+                            <div class="flex items-center gap-3">
+                                <img src="https://randomuser.me/api/portraits/men/51.jpg" class="w-10 h-10 rounded-full border-2 border-blue-500 object-cover">
+                                <div><div class="font-bold text-sm text-white flex items-center gap-2">Reece_LDN <span class="bg-teal-500/20 text-teal-400 text-[9px] px-1.5 py-0.5 rounded font-black uppercase border border-teal-500/30">Alumni</span></div></div>
+                            </div>
+                            <div class="bg-evolve-900 p-2 rounded-lg text-blue-400"><i data-lucide="briefcase" class="w-4 h-4"></i></div>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-blue-400 mb-2 text-lg">👔 Free Interview Clothes</h4>
+                            <p class="text-gray-300 text-sm leading-relaxed">"If you have a job interview coming up but no smart clothes, ask Piotr to refer you to 'Suited & Booted' in Central London. They literally give you a free, tailored suit to keep."</p>
+                        </div>
+                    </div>
+
+                    <!-- Drop 6: Lifestyle Hack -->
+                    <div class="glass-panel rounded-2xl border border-fuchsia-500/20 overflow-hidden hover:border-fuchsia-500/50 transition-colors">
+                        <div class="p-5 border-b border-white/5 bg-gradient-to-r from-fuchsia-900/30 to-transparent flex justify-between items-start">
+                            <div class="flex items-center gap-3">
+                                <img src="https://randomuser.me/api/portraits/men/33.jpg" class="w-10 h-10 rounded-full border-2 border-fuchsia-500 object-cover">
+                                <div><div class="font-bold text-sm text-white flex items-center gap-2">Tom_98</div></div>
+                            </div>
+                            <div class="bg-evolve-900 p-2 rounded-lg text-fuchsia-400"><i data-lucide="ticket" class="w-4 h-4"></i></div>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-fuchsia-400 mb-2 text-lg">🍿 Vue Cinema Hack</h4>
+                            <p class="text-gray-300 text-sm leading-relaxed">"Don't waste XP on cinema tickets if it's a Monday. The Vue in Leicester Square does 'Super Mondays' where all tickets are £4.99 if you book online. Save your XP for Tesco vouchers."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 REWARDS VAULT TAB
+            =========================================== -->
+            <div id="rewards" class="tab-content">
+                <header class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-4xl md:text-5xl font-black tracking-tight mb-2">Rewards Vault</h2>
+                        <p class="text-gray-400 text-lg">Exchange your XP for real-world upgrades and essentials.</p>
+                    </div>
+                    <div class="glass-panel border border-indigo-500/50 bg-indigo-900/20 px-6 py-4 rounded-2xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center border border-indigo-500/50"><i data-lucide="wallet" class="w-6 h-6 text-indigo-400"></i></div>
+                        <div>
+                            <p class="text-xs text-indigo-300 font-bold uppercase tracking-wider">Available Balance</p>
+                            <p class="text-3xl font-black text-white" id="wallet-xp-display">1,450 <span class="text-lg text-indigo-400 font-bold">XP</span></p>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="space-y-12">
+                    <!-- Section 1: Essentials -->
+                    <section>
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2 border-b border-white/10 pb-2"><i data-lucide="shopping-bag" class="text-gray-400"></i> Daily Essentials</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Reward 1 -->
+                            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="bg-blue-500/20 p-3 rounded-xl text-blue-400"><i data-lucide="shirt" class="w-6 h-6"></i></div>
+                                    <span class="text-sm font-bold text-white bg-evolve-900 px-3 py-1 rounded-full border border-white/10">800 XP</span>
+                                </div>
+                                <h4 class="font-bold text-lg mb-1">Free Laundry Token</h4>
+                                <p class="text-sm text-gray-400 mb-6 flex-1">Covers one wash and dry cycle in the communal laundry room.</p>
+                                <button onclick="claimReward('Free Laundry Token', 800)" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-[0_0_15px_rgba(99,102,241,0.3)]">Claim Reward</button>
+                            </div>
+                            <!-- Reward 2 -->
+                            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="bg-red-500/20 p-3 rounded-xl text-red-400"><i data-lucide="bus" class="w-6 h-6"></i></div>
+                                    <span class="text-sm font-bold text-white bg-evolve-900 px-3 py-1 rounded-full border border-white/10">1,200 XP</span>
+                                </div>
+                                <h4 class="font-bold text-lg mb-1">Weekly Bus Pass Top-up</h4>
+                                <p class="text-sm text-gray-400 mb-6 flex-1">£10 credit added directly to your Oyster card so you can get around London.</p>
+                                <button onclick="claimReward('Bus Pass Top-Up', 1200)" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-[0_0_15px_rgba(99,102,241,0.3)]">Claim Reward</button>
+                            </div>
+                            <!-- Reward 3 Locked -->
+                            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col relative overflow-hidden">
+                                <div class="flex justify-between items-start mb-4 relative z-10">
+                                    <div class="bg-emerald-500/20 p-3 rounded-xl text-emerald-400"><i data-lucide="shopping-cart" class="w-6 h-6"></i></div>
+                                    <span class="text-sm font-bold text-gray-400 bg-evolve-900 px-3 py-1 rounded-full border border-white/10">1,500 XP</span>
+                                </div>
+                                <h4 class="font-bold text-lg mb-1 relative z-10">£10 Tesco Voucher</h4>
+                                <p class="text-sm text-gray-400 mb-4 flex-1 relative z-10">Digital voucher emailed directly to you to help with groceries.</p>
+                                <div class="relative z-10">
+                                    <div class="flex justify-between text-xs text-gray-400 font-bold mb-1">
+                                        <span>Current: <span id="tesco-current">1450</span></span>
+                                        <span class="text-emerald-400" id="tesco-needed">Need 50 XP</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-evolve-900 rounded-full overflow-hidden mb-3">
+                                        <div class="h-full bg-emerald-500 rounded-full transition-all" id="tesco-bar" style="width: 96%"></div>
+                                    </div>
+                                    <button class="w-full py-2 rounded-lg bg-white/5 text-gray-500 font-bold cursor-not-allowed border border-white/5" id="tesco-btn">Locked</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 2: Lifestyle Upgrades -->
+                    <section>
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2 border-b border-white/10 pb-2"><i data-lucide="headphones" class="text-gray-400"></i> Lifestyle Upgrades</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Reward Item: Cinema -->
+                            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="bg-purple-500/20 p-3 rounded-xl text-purple-400"><i data-lucide="film" class="w-6 h-6"></i></div>
+                                    <span class="text-sm font-bold text-white bg-evolve-900 px-3 py-1 rounded-full border border-white/10">1,000 XP</span>
+                                </div>
+                                <h4 class="font-bold text-lg mb-1">Vue Cinema Ticket</h4>
+                                <p class="text-sm text-gray-400 mb-6 flex-1">One standard admission ticket to any local Vue cinema. Sent via email.</p>
+                                <button onclick="claimReward('Vue Cinema Ticket', 1000)" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-[0_0_15px_rgba(99,102,241,0.3)]">
+                                    Claim Reward
+                                </button>
+                            </div>
+                            
+                            <!-- Reward Item: Spotify -->
+                            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col opacity-75">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="bg-green-500/20 p-3 rounded-xl text-green-400"><i data-lucide="music" class="w-6 h-6"></i></div>
+                                    <span class="text-sm font-bold text-gray-400 bg-evolve-900 px-3 py-1 rounded-full border border-white/10">1,800 XP</span>
+                                </div>
+                                <h4 class="font-bold text-lg mb-1">1-Month Spotify Premium</h4>
+                                <p class="text-sm text-gray-400 mb-4 flex-1">Listen without ads. Gift card code emailed to you.</p>
+                                <div class="w-full h-2 bg-evolve-900 rounded-full overflow-hidden mb-3">
+                                    <div class="w-[80%] h-full bg-indigo-500 rounded-full"></div>
+                                </div>
+                                <button class="w-full py-2 rounded-lg bg-white/5 text-gray-500 font-bold cursor-not-allowed border border-white/5">Locked (350 XP needed)</button>
+                            </div>
+
+                            <!-- Reward Item: Deliveroo -->
+                            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col opacity-75">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="bg-cyan-500/20 p-3 rounded-xl text-cyan-400"><i data-lucide="pizza" class="w-6 h-6"></i></div>
+                                    <span class="text-sm font-bold text-gray-400 bg-evolve-900 px-3 py-1 rounded-full border border-white/10">2,000 XP</span>
+                                </div>
+                                <h4 class="font-bold text-lg mb-1">£15 Deliveroo Credit</h4>
+                                <p class="text-sm text-gray-400 mb-4 flex-1">Treat yourself to a takeaway on a Friday night.</p>
+                                <div class="w-full h-2 bg-evolve-900 rounded-full overflow-hidden mb-3">
+                                    <div class="w-[72%] h-full bg-indigo-500 rounded-full"></div>
+                                </div>
+                                <button class="w-full py-2 rounded-lg bg-white/5 text-gray-500 font-bold cursor-not-allowed border border-white/5">Locked (550 XP needed)</button>
+                            </div>
+
+                            <!-- Reward Item: Barber -->
+                            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col opacity-75">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="bg-amber-500/20 p-3 rounded-xl text-amber-400"><i data-lucide="scissors" class="w-6 h-6"></i></div>
+                                    <span class="text-sm font-bold text-gray-400 bg-evolve-900 px-3 py-1 rounded-full border border-white/10">2,500 XP</span>
+                                </div>
+                                <h4 class="font-bold text-lg mb-1">Fresh Fade Voucher</h4>
+                                <p class="text-sm text-gray-400 mb-4 flex-1">Full haircut at our partner barbershop (Top Kuts) on the high street.</p>
+                                <div class="w-full h-2 bg-evolve-900 rounded-full overflow-hidden mb-3">
+                                    <div class="w-[58%] h-full bg-indigo-500 rounded-full"></div>
+                                </div>
+                                <button class="w-full py-2 rounded-lg bg-white/5 text-gray-500 font-bold cursor-not-allowed border border-white/5">Locked (1050 XP needed)</button>
+                            </div>
+
+                            <!-- Reward Item: Discord Nitro -->
+                            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col opacity-75">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="bg-indigo-500/20 p-3 rounded-xl text-indigo-400"><i data-lucide="message-circle" class="w-6 h-6"></i></div>
+                                    <span class="text-sm font-bold text-gray-400 bg-evolve-900 px-3 py-1 rounded-full border border-white/10">3,000 XP</span>
+                                </div>
+                                <h4 class="font-bold text-lg mb-1">1-Month Discord Nitro</h4>
+                                <p class="text-sm text-gray-400 mb-4 flex-1">Custom emojis, larger uploads, and profile upgrades.</p>
+                                <div class="w-full h-2 bg-evolve-900 rounded-full overflow-hidden mb-3">
+                                    <div class="w-[48%] h-full bg-indigo-500 rounded-full"></div>
+                                </div>
+                                <button class="w-full py-2 rounded-lg bg-white/5 text-gray-500 font-bold cursor-not-allowed border border-white/5">Locked (1550 XP needed)</button>
+                            </div>
+
+                            <!-- Reward Item: Gym -->
+                            <div class="glass-panel p-5 rounded-2xl border border-white/5 flex flex-col opacity-75">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="bg-teal-500/20 p-3 rounded-xl text-teal-400"><i data-lucide="dumbbell" class="w-6 h-6"></i></div>
+                                    <span class="text-sm font-bold text-gray-400 bg-evolve-900 px-3 py-1 rounded-full border border-white/10">4,000 XP</span>
+                                </div>
+                                <h4 class="font-bold text-lg mb-1">1-Month PureGym Pass</h4>
+                                <p class="text-sm text-gray-400 mb-4 flex-1">Full 24/7 access to the local PureGym so you can train anytime.</p>
+                                <div class="w-full h-2 bg-evolve-900 rounded-full overflow-hidden mb-3">
+                                    <div class="w-[36%] h-full bg-indigo-500 rounded-full"></div>
+                                </div>
+                                <button class="w-full py-2 rounded-lg bg-white/5 text-gray-500 font-bold cursor-not-allowed border border-white/5">Locked (2550 XP needed)</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 3: Epic Co-Op Unlocks -->
+                    <section>
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2 border-b border-white/10 pb-2">
+                            <i data-lucide="globe" class="text-gold"></i> Epic House Co-Op Unlocks
+                        </h3>
+                        <p class="text-sm text-gray-400 mb-6">These rewards unlock for the *entire house* when everyone pools their XP into the Community Vault.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Co-Op Reward: Nando's -->
+                            <div class="glass-panel rounded-2xl border border-fuchsia-500/30 bg-fuchsia-900/10 overflow-hidden relative group cursor-pointer">
+                                <div class="p-6 relative z-10">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h4 class="font-bold text-2xl text-white">House Meal at Nando's</h4>
+                                        <span class="text-fuchsia-900 bg-fuchsia-400 font-black text-xs px-2 py-1 rounded shadow-lg">COMMUNITY</span>
+                                    </div>
+                                    <p class="text-sm text-gray-300 mb-6">Staff takes the whole house out for dinner. On us. Eat as much as you want.</p>
+                                    
+                                    <div class="bg-black/40 rounded-xl p-4 border border-fuchsia-500/20">
+                                        <div class="flex justify-between text-sm font-bold text-white mb-2">
+                                            <span>House Total: 12,500 XP</span>
+                                            <span class="text-fuchsia-400">Goal: 15,000 XP</span>
+                                        </div>
+                                        <div class="w-full h-3 bg-evolve-900 rounded-full overflow-hidden mb-3">
+                                            <div class="w-[83%] h-full bg-gradient-to-r from-fuchsia-600 to-indigo-500 rounded-full progress-bar-animated"></div>
+                                        </div>
+                                        <button class="w-full py-2 rounded-lg bg-fuchsia-600/20 text-fuchsia-300 hover:bg-fuchsia-600/40 border border-fuchsia-500/30 font-bold transition-all text-sm">
+                                            Contribute My XP
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Co-Op Reward: Paintballing -->
+                            <div class="glass-panel rounded-2xl neon-border overflow-hidden relative group">
+                                <div class="absolute inset-0 bg-indigo-500/5 pointer-events-none"></div>
+                                <div class="p-6 relative z-10">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h4 class="font-bold text-2xl text-white">House Paintballing Trip</h4>
+                                        <span class="text-indigo-900 bg-indigo-400 font-black text-xs px-2 py-1 rounded shadow-lg">EPIC</span>
+                                    </div>
+                                    <p class="text-sm text-gray-300 mb-6">Full day of paintballing for the whole house in Surrey. Transport and extra ammo included.</p>
+                                    
+                                    <div class="bg-black/40 rounded-xl p-4 border border-indigo-500/20">
+                                        <div class="flex justify-between text-sm font-bold text-white mb-2">
+                                            <span>House Total: 12,500 XP</span>
+                                            <span class="text-indigo-400">Goal: 25,000 XP</span>
+                                        </div>
+                                        <div class="w-full h-3 bg-evolve-900 rounded-full overflow-hidden mb-3">
+                                            <div class="w-[50%] h-full bg-gradient-to-r from-indigo-600 to-purple-400 rounded-full"></div>
+                                        </div>
+                                        <button class="w-full py-2 rounded-lg bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/40 border border-indigo-500/30 font-bold transition-all text-sm">
+                                            Contribute My XP
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Co-Op Reward: Thorpe Park -->
+                            <div class="glass-panel rounded-2xl neon-border-gold overflow-hidden relative group md:col-span-2">
+                                <div class="absolute inset-0 bg-gold/5 pointer-events-none"></div>
+                                <div class="p-6 relative z-10">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h4 class="font-bold text-2xl text-white">Thorpe Park Summer Trip</h4>
+                                        <span class="text-yellow-900 bg-yellow-400 font-black text-xs px-2 py-1 rounded shadow-lg">LEGENDARY</span>
+                                    </div>
+                                    <p class="text-sm text-gray-300 mb-6">Minibus, fast-track tickets, and food paid for a full day out at Thorpe Park for all 8 residents + staff.</p>
+                                    
+                                    <div class="bg-black/40 rounded-xl p-4 border border-yellow-500/20">
+                                        <div class="flex justify-between text-sm font-bold text-white mb-2">
+                                            <span>House Total: 12,500 XP</span>
+                                            <span class="text-yellow-400">Goal: 50,000 XP</span>
+                                        </div>
+                                        <div class="w-full h-3 bg-evolve-900 rounded-full overflow-hidden mb-3">
+                                            <div class="w-[25%] h-full bg-gradient-to-r from-yellow-600 to-amber-400 rounded-full"></div>
+                                        </div>
+                                        <button class="w-full py-2 rounded-lg bg-yellow-600/20 text-yellow-300 hover:bg-yellow-600/40 border border-yellow-500/30 font-bold transition-all text-sm max-w-xs mx-auto block">
+                                            Contribute My XP
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modals -->
+
+    <!-- Mission Application Alert Modal -->
+    <div id="mission-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300 p-4">
+        <div class="glass-panel p-8 rounded-3xl max-w-sm w-full text-center border border-emerald-500/50 transform scale-95 transition-transform duration-300 relative overflow-hidden" id="mission-modal-content">
+            <div class="absolute inset-0 bg-gradient-to-t from-emerald-600/20 to-transparent pointer-events-none"></div>
+            <div class="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_30px_rgba(16,185,129,0.5)]"><i data-lucide="send" class="w-10 h-10 text-white"></i></div>
+            <h2 class="text-2xl font-black mb-2 text-white">Application Sent!</h2>
+            <p class="text-gray-300 text-sm mb-6">Piotr (Careers Lead) has received your request for <strong id="mission-name-display">the mission</strong>. He will sync with you on Discord to arrange the start date.</p>
+            <button onclick="closeMissionModal()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors">Let's Go!</button>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300 p-4">
+        <div class="glass-panel p-8 rounded-3xl max-w-sm w-full text-center border border-indigo-500/50 transform scale-95 transition-transform duration-300 relative overflow-hidden" id="modal-content">
+            <div class="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6"><i data-lucide="check" class="w-10 h-10 text-white"></i></div>
+            <h2 class="text-2xl font-black mb-2">Session Locked In</h2>
+            <p class="text-gray-400 mb-2">Your calendar invite has been sent.</p>
+            <p class="text-emerald-400 font-bold mb-6" id="booking-xp-gained"></p>
+            <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition-colors border border-white/10">Back to Hub</button>
+        </div>
+    </div>
+
+    <!-- Legacy Modal -->
+    <div id="legacy-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300 p-4">
+        <div class="glass-panel p-6 md:p-8 rounded-3xl max-w-xl w-full border border-teal-500/50 transform scale-95 transition-transform duration-300 relative" id="legacy-modal-content">
+            <h2 class="text-2xl font-black text-white mb-2">Leave a Legacy Drop</h2>
+            <p class="text-sm text-gray-400 mb-4">Pass your wisdom down to the house.</p>
+            <textarea id="legacy-raw-input" rows="4" placeholder="Type your tip here..." class="w-full bg-evolve-900 border border-white/10 rounded-xl px-4 py-3 text-sm text-white mb-4"></textarea>
+            
+            <div class="bg-gradient-to-r from-purple-900/30 to-indigo-900/30 rounded-xl p-4 border border-purple-500/30 mb-4">
+                <div class="flex justify-between items-start flex-col gap-4">
+                    <div>
+                        <h4 class="font-bold text-purple-300 flex items-center gap-2 text-sm"><i data-lucide="sparkles" class="w-4 h-4"></i> Nexus AI Editor</h4>
+                        <p class="text-xs text-gray-400 mt-1">Let the AI rewrite your raw thought into a punchy, readable guide.</p>
+                    </div>
+                    <button onclick="enhanceLegacy()" id="btn-enhance" class="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all">Enhance My Tip</button>
+                </div>
+                <div id="enhanced-output-container" class="hidden mt-4 pt-4 border-t border-purple-500/20">
+                    <div id="enhanced-output" class="bg-black/40 rounded-lg p-4 text-sm text-gray-200 border border-white/5"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button onclick="closeLegacyModal()" class="text-gray-400 hover:text-white px-4 py-2 font-bold transition-colors">Cancel</button>
+                <button onclick="submitLegacyDrop()" class="bg-teal-600 hover:bg-teal-500 text-white px-6 py-2 rounded-xl font-bold transition-colors">Post to Archives</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rewards Modal -->
+    <div id="reward-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300 p-4">
+        <div class="glass-panel p-8 rounded-3xl max-w-sm w-full text-center border border-indigo-500/50 transform scale-95 transition-transform duration-300 relative overflow-hidden" id="reward-modal-content">
+            <div class="w-24 h-24 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6"><i data-lucide="gift" class="w-12 h-12 text-white"></i></div>
+            <h2 class="text-2xl font-black mb-2 text-white">Reward Claimed!</h2>
+            <p class="text-gray-300 mb-6 font-bold" id="claimed-item-name"></p>
+            <button onclick="closeRewardModal()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-colors">Awesome</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+
+        let userXP = 1450;
+        let selectedFormatXP = 0;
+        
+        // Vote State
+        let votesYes = 3;
+        let votesNo = 2;
+        let hasVoted = false;
+        
+        const apiKey = "";
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            if(tabId === 'services') showServiceView('services-menu');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.dataset.target === tabId) {
+                    btn.classList.remove('text-gray-400');
+                    btn.classList.add('text-indigo-400', 'bg-evolve-700/50', 'shadow-[inset_2px_0_0_#6366f1]');
+                } else {
+                    btn.classList.add('text-gray-400');
+                    btn.classList.remove('text-indigo-400', 'bg-evolve-700/50', 'shadow-[inset_2px_0_0_#6366f1]');
+                }
+            });
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        // Services & Booking Logic
+        function showServiceView(viewId) {
+            document.querySelectorAll('.view-section').forEach(view => view.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+        
+        // Time Slot Selection
+        document.querySelectorAll('.time-slot').forEach(slot => {
+            slot.addEventListener('click', function() {
+                if (this.classList.contains('cursor-not-allowed')) return;
+                document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected', 'bg-indigo-600'));
+                this.classList.add('selected');
+            });
+        });
+        
+        // Advisor Selection Logic
+        document.querySelectorAll('.advisor-option').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.advisor-option').forEach(b => {
+                    b.classList.remove('selected', 'border-indigo-500', 'bg-indigo-900/20');
+                    b.classList.add('border-white/10', 'bg-white/5');
+                    b.querySelector('img').classList.remove('border-indigo-400');
+                    b.querySelector('img').classList.add('border-transparent');
+                });
+                this.classList.remove('border-white/10', 'bg-white/5');
+                this.classList.add('selected', 'border-indigo-500', 'bg-indigo-900/20');
+                this.querySelector('img').classList.remove('border-transparent');
+                this.querySelector('img').classList.add('border-indigo-400');
+            });
+        });
+
+        // Format Selection Logic
+        document.querySelectorAll('.format-option').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.format-option').forEach(b => {
+                    b.classList.remove('selected', 'border-indigo-500', 'bg-indigo-900/20');
+                });
+                this.classList.add('selected', 'border-indigo-500', 'bg-indigo-900/20');
+                selectedFormatXP = parseInt(this.getAttribute('data-xp'));
+            });
+        });
+
+        function confirmBooking() {
+            const advisorSelected = document.querySelector('.advisor-option.selected');
+            const selectedTime = document.querySelector('.time-slot.selected');
+            const formatSelected = document.querySelector('.format-option.selected');
+            
+            if (!advisorSelected) { alert("Please select an advisor (Step 1) first."); return; }
+            if (!formatSelected) { alert("Please select a meeting format (Step 2) first."); return; }
+            if (!selectedTime) { alert("Please select a time slot (Step 3) first."); return; }
+            
+            // Grant XP for booking
+            userXP += selectedFormatXP;
+            updateXPDisplays();
+            
+            document.getElementById('booking-xp-gained').innerText = `+${selectedFormatXP} XP Awarded!`;
+            
+            const modal = document.getElementById('success-modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('scale-95'); }, 10);
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('success-modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.add('opacity-0'); content.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); showServiceView('services-menu'); }, 300);
+        }
+        
+        // Live Voting Logic
+        function castVote(choice) {
+            if(hasVoted) return;
+            hasVoted = true;
+            if(choice === 'yes') votesYes++;
+            else votesNo++;
+            
+            const total = votesYes + votesNo;
+            const pctYes = Math.round((votesYes / total) * 100);
+            const pctNo = Math.round((votesNo / total) * 100);
+            
+            document.getElementById('vote-bar-yes').style.width = `${pctYes}%`;
+            document.getElementById('vote-pct-yes').innerText = `${pctYes}%`;
+            
+            document.getElementById('vote-bar-no').style.width = `${pctNo}%`;
+            document.getElementById('vote-pct-no').innerText = `${pctNo}%`;
+            
+            document.getElementById('vote-status').innerText = `You voted. ${total} total votes.`;
+            document.getElementById('vote-status').classList.add('text-indigo-400', 'font-bold');
+        }
+
+        // Local Missions
+        function applyMission(missionName) {
+            document.getElementById('mission-name-display').innerText = missionName;
+            const modal = document.getElementById('mission-modal');
+            const content = document.getElementById('mission-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('scale-95'); }, 10);
+        }
+        function closeMissionModal() {
+            const modal = document.getElementById('mission-modal');
+            const content = document.getElementById('mission-modal-content');
+            modal.classList.add('opacity-0'); content.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        // Rewards Dynamic Updating
+        function updateXPDisplays() {
+            document.getElementById('nav-xp-display').innerText = `${userXP.toLocaleString()} / 2,000 XP`;
+            if(document.getElementById('dash-xp-display')) document.getElementById('dash-xp-display').innerText = userXP.toLocaleString();
+            if(document.getElementById('wallet-xp-display')) document.getElementById('wallet-xp-display').innerHTML = `${userXP.toLocaleString()} <span class="text-lg text-indigo-400 font-bold">XP</span>`;
+            
+            // Dynamic Tesco Logic
+            const tescoCurrent = document.getElementById('tesco-current');
+            const tescoNeeded = document.getElementById('tesco-needed');
+            const tescoBar = document.getElementById('tesco-bar');
+            const tescoBtn = document.getElementById('tesco-btn');
+            
+            if (tescoCurrent) {
+                tescoCurrent.innerText = userXP;
+                if (userXP >= 1500) {
+                    tescoNeeded.innerText = "Unlocked!";
+                    tescoNeeded.classList.remove('text-emerald-400');
+                    tescoNeeded.classList.add('text-white');
+                    tescoBar.style.width = '100%';
+                    tescoBtn.innerText = "Claim Reward";
+                    tescoBtn.className = "w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-[0_0_15px_rgba(99,102,241,0.3)]";
+                    tescoBtn.onclick = () => claimReward('£10 Tesco Voucher', 1500);
+                } else {
+                    tescoNeeded.innerText = `Need ${1500 - userXP} XP`;
+                    tescoBar.style.width = `${(userXP / 1500) * 100}%`;
+                }
+            }
+        }
+
+        function claimReward(itemName, cost) {
+            if (userXP >= cost) {
+                userXP -= cost;
+                updateXPDisplays();
+                document.getElementById('claimed-item-name').innerText = itemName;
+                const modal = document.getElementById('reward-modal');
+                const content = document.getElementById('reward-modal-content');
+                modal.classList.remove('hidden');
+                setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('scale-95'); }, 10);
+            } else { alert("You don't have enough XP for this yet!"); }
+        }
+        function closeRewardModal() {
+            const modal = document.getElementById('reward-modal');
+            modal.classList.add('opacity-0'); 
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        // Legacy Drop
+        function openLegacyModal() {
+            const modal = document.getElementById('legacy-modal');
+            const content = document.getElementById('legacy-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('scale-95'); }, 10);
+        }
+        function closeLegacyModal() {
+            const modal = document.getElementById('legacy-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); document.getElementById('legacy-raw-input').value = ''; document.getElementById('enhanced-output-container').classList.add('hidden'); document.getElementById('btn-enhance').innerHTML = 'Enhance My Tip'; }, 300);
+        }
+        function submitLegacyDrop() {
+            alert("Knowledge Dropped! +500 XP added to your profile.");
+            userXP += 500;
+            updateXPDisplays();
+            closeLegacyModal();
+        }
+
+        // --- GEMINI API INTEGRATION ---
+        async function callGeminiAPI(prompt, systemInstruction) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+            const delays = [1000, 2000, 4000];
+            for (let i = 0; i < delays.length; i++) {
+                try {
+                    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const data = await response.json();
+                    return data.candidates[0].content.parts[0].text;
+                } catch (error) {
+                    if (i === delays.length - 1) return "System error. Try again later.";
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
+
+        // Feature 1: Quests AI
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('ai-input');
+            const btnEl = document.getElementById('btn-chat-submit');
+            const chatBox = document.getElementById('ai-chat-box');
+            const message = inputEl.value.trim();
+            if (!message) return;
+
+            inputEl.value = '';
+            chatBox.innerHTML += `<div class="flex gap-4 flex-row-reverse ai-message"><div class="w-8 h-8 rounded-full bg-indigo-600 flex-shrink-0 overflow-hidden"><img src="https://randomuser.me/api/portraits/men/54.jpg" class="w-full h-full object-cover"></div><div class="bg-indigo-600 text-white p-4 rounded-2xl rounded-tr-none text-sm">${message}</div></div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const loadingId = 'loading-' + Date.now();
+            chatBox.innerHTML += `<div id="${loadingId}" class="flex gap-4 ai-message"><div class="w-8 h-8 rounded bg-indigo-500/20 flex-shrink-0 flex items-center justify-center"><div class="spinner"></div></div></div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            inputEl.disabled = true; btnEl.disabled = true;
+            
+            const sysInstruction = "You are 'Nexus Guide', a highly practical mentor for young men in UK supported housing. Keep answers short, actionable, and encouraging.";
+            let responseText = await callGeminiAPI(message, sysInstruction);
+            responseText = responseText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+
+            document.getElementById(loadingId).remove();
+            chatBox.innerHTML += `<div class="flex gap-4 ai-message"><div class="w-8 h-8 rounded bg-indigo-500/20 flex-shrink-0 flex items-center justify-center"><i data-lucide="bot" class="text-indigo-400 w-4 h-4"></i></div><div class="bg-evolve-800 p-4 rounded-2xl rounded-tl-none text-sm text-gray-200">${responseText}</div></div>`;
+            lucide.createIcons();
+            chatBox.scrollTop = chatBox.scrollHeight;
+            inputEl.disabled = false; btnEl.disabled = false; inputEl.focus();
+        }
+
+        // Feature 2: Meeting Prep AI
+        async function generateAgenda() {
+            const topic = document.getElementById('meeting-topic').value;
+            const outputDiv = document.getElementById('agenda-output');
+            const btn = document.getElementById('btn-agenda');
+            outputDiv.classList.remove('hidden');
+            outputDiv.innerHTML = `<div class="flex items-center gap-2 text-purple-400"><div class="spinner border-purple-400 border-l-transparent w-4 h-4"></div> Analyzing...</div>`;
+            btn.disabled = true;
+
+            const sysInstruction = "You are helping a young man prepare for a meeting with his housing advisor. Generate exactly 3 bullet points. Each bullet should be a smart, practical question. Format as an HTML unordered list <ul><li>...</li></ul> without markdown backticks.";
+            const prompt = `Topic for my meeting: ${topic}. Generate 3 questions I should ask.`;
+            let responseText = await callGeminiAPI(prompt, sysInstruction);
+            responseText = responseText.replace(/```html/g, '').replace(/```/g, '');
+
+            outputDiv.innerHTML = `<p class="font-bold text-purple-300 mb-2 border-b border-white/10 pb-1">Suggested Agenda Items:</p><div class="space-y-1 ml-4 list-disc text-gray-300 agenda-list">${responseText}</div>`;
+            btn.disabled = false;
+        }
+
+        // Feature 3: Legacy AI Enhancer
+        async function enhanceLegacy() {
+            const rawInput = document.getElementById('legacy-raw-input').value.trim();
+            const btn = document.getElementById('btn-enhance');
+            const outputContainer = document.getElementById('enhanced-output-container');
+            const outputDiv = document.getElementById('enhanced-output');
+
+            if (!rawInput) { alert("Type something in the tip box first!"); return; }
+
+            btn.disabled = true; btn.innerHTML = `<div class="spinner border-white w-4 h-4 mx-auto"></div>`;
+            outputContainer.classList.remove('hidden');
+            outputDiv.innerHTML = `<span class="text-purple-400 animate-pulse">Enhancing for the community board...</span>`;
+
+            const sysInstruction = "You are an editor for a young men's supported housing community board. Your job is to take a raw, messy tip from a resident and format it into a punchy, readable, and engaging 'Life Hack' card. Add an appropriate emoji at the start. Make it sound casual, confident, and helpful. Keep it under 3 sentences. Do not use markdown backticks, just output the plain text/HTML.";
+            const prompt = `Rewrite this raw tip for the community board: "${rawInput}"`;
+
+            let responseText = await callGeminiAPI(prompt, sysInstruction);
+            responseText = responseText.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>');
+
+            outputDiv.innerHTML = responseText;
+            btn.disabled = false; btn.innerHTML = `Enhanced ✨`;
+        }
+    </script>
+</body>
+</html>
